@@ -12,11 +12,13 @@
   --text-muted: #94a3b8;
 
   --sq-light: #cbd5e1;
-  --sq-dark: #1e293b;
+  --sq-dark: #28374d;
   --sq-selected-light: #93c5fd;
   --sq-selected-dark: #1d4ed8;
   --sq-last-light: #bfdbfe;
-  --sq-last-dark: #253b6e;
+  --sq-last-dark: #334b73;
+  --sq-premove-light: #fde68a;
+  --sq-premove-dark: #b45309;
   --sq-check: #dc2626;
 
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -38,11 +40,11 @@
   --text: #f2f3f5;
   --text-muted: #b5bac1;
   --sq-light: #d1d5db;
-  --sq-dark: #383a40;
+  --sq-dark: #434752;
   --sq-selected-light: #a5b4fc;
   --sq-selected-dark: #5865f2;
   --sq-last-light: #c7d2fe;
-  --sq-last-dark: #43497a;
+  --sq-last-dark: #4d5485;
 }
 
 [data-theme="midnight"] {
@@ -56,11 +58,11 @@
   --text: #f4f4f6;
   --text-muted: #9ca3af;
   --sq-light: #cbd5e1;
-  --sq-dark: #1f2229;
+  --sq-dark: #272b36;
   --sq-selected-light: #93c5fd;
   --sq-selected-dark: #4752c4;
   --sq-last-light: #bfdbfe;
-  --sq-last-dark: #2c3252;
+  --sq-last-dark: #333a5e;
 }
 
 [data-theme="crimson"] {
@@ -74,11 +76,11 @@
   --text: #f8fafc;
   --text-muted: #b8a3ac;
   --sq-light: #e2d8dc;
-  --sq-dark: #2c1a22;
+  --sq-dark: #38222c;
   --sq-selected-light: #fda4af;
   --sq-selected-dark: #be123c;
   --sq-last-light: #fecdd3;
-  --sq-last-dark: #522435;
+  --sq-last-dark: #5c293d;
 }
 
 [data-theme="emerald"] {
@@ -92,11 +94,11 @@
   --text: #f1f5f9;
   --text-muted: #94b0a5;
   --sq-light: #d1ddd8;
-  --sq-dark: #1b3028;
+  --sq-dark: #233d33;
   --sq-selected-light: #6ee7b7;
   --sq-selected-dark: #059669;
   --sq-last-light: #a7f3d0;
-  --sq-last-dark: #224739;
+  --sq-last-dark: #2b5746;
 }
 
 [data-theme="dusk"] {
@@ -110,11 +112,11 @@
   --text: #f3f2f8;
   --text-muted: #a49fc0;
   --sq-light: #d6d3e6;
-  --sq-dark: #26223d;
+  --sq-dark: #302b4d;
   --sq-selected-light: #c4b5fd;
   --sq-selected-dark: #7c3aed;
   --sq-last-light: #ddd6fe;
-  --sq-last-dark: #3b3461;
+  --sq-last-dark: #453d70;
 }
 
 *,
@@ -775,6 +777,7 @@ textarea {
 
 .color-dot.black {
   background-color: #0f172a;
+  border-color: #cbd5e1;
 }
 
 .player-name {
@@ -881,6 +884,14 @@ textarea {
   background-color: var(--sq-selected-dark);
 }
 
+.square.premove.light {
+  background-color: var(--sq-premove-light) !important;
+}
+
+.square.premove.dark {
+  background-color: var(--sq-premove-dark) !important;
+}
+
 .square.in-check {
   background-color: var(--sq-check) !important;
 }
@@ -893,7 +904,7 @@ textarea {
   font-weight: 700;
   line-height: 1;
   pointer-events: none;
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 .coord-rank {
@@ -938,7 +949,7 @@ textarea {
 }
 
 .square.dark .move-dot {
-  background-color: rgba(241, 245, 249, 0.32);
+  background-color: rgba(241, 245, 249, 0.34);
 }
 
 .capture-ring {
@@ -951,7 +962,7 @@ textarea {
 }
 
 .square.dark .capture-ring {
-  border-color: rgba(241, 245, 249, 0.36);
+  border-color: rgba(241, 245, 249, 0.38);
 }
 
 /* PROMOTION MODAL */
@@ -1098,6 +1109,10 @@ textarea {
 
 .status-text.danger {
   color: #fca5a5;
+}
+
+.status-text.premove-note {
+  color: #fbbf24;
 }
 
 .banner-section {
