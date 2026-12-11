@@ -5,13 +5,13 @@ import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0-beta.8/+esm';
 // Paste your Supabase project URL and anon key below to enable Online mode.
 // Leave empty to run offline (vs. Computer and Pass & Play work out of the box).
 // ============================================================================
-const SUPABASE_URL = 'https://xjdjbdgqjmfgjquzuefy.supabase.co';
+const SUPABASE_URL = 'https://xjdjbdgqjmfgjquzuefy.supabase.co'; 
 const SUPABASE_ANON_KEY = 'sb_publishable_5c1Fo6fP7U1CHrba10aExQ_KuEV9IkR';
 
 const ONLINE_ENABLED = Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
 
 // ============================================================================
-// STAUNTON CHESS PIECE SVGs (Crisp, high-contrast vector assets)
+// STAUNTON CHESS PIECE SVGs (High-contrast outlines for dark mode boards)
 // ============================================================================
 function svgToDataUri(svg) {
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.trim());
@@ -24,12 +24,12 @@ const PIECE_SVGS = {
   wB: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#f8fafc" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke-linejoin="miter"/></g></svg>`),
   wN: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#f8fafc"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#f8fafc"/><circle cx="9.5" cy="25.5" r=".5" fill="#0f172a"/><path d="M14.933 15.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill="#0f172a"/></g></svg>`),
   wP: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/></svg>`),
-  bK: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#020617" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#0f172a" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#0f172a"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9" stroke="#cbd5e1"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#cbd5e1"/></g></svg>`),
-  bQ: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="#0f172a" stroke="#020617" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 1 0 0 22 0M10.5 37.5a35 35 1 0 0 24 0" fill="none" stroke="#cbd5e1"/></g></svg>`),
-  bR: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="#0f172a" stroke="#020617" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="miter"/></g></svg>`),
-  bB: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#020617" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#0f172a" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#cbd5e1" stroke-linejoin="miter"/></g></svg>`),
-  bN: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#020617" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#0f172a"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#0f172a"/><circle cx="9.5" cy="25.5" r=".5" fill="#cbd5e1" stroke="#cbd5e1"/><path d="M14.933 15.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill="#cbd5e1" stroke="#cbd5e1"/><path d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z" fill="#cbd5e1" stroke="none"/></g></svg>`),
-  bP: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#0f172a" stroke="#020617" stroke-width="1.5" stroke-linecap="round"/></svg>`)
+  bK: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#090d16" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#090d16"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9" stroke="#e2e8f0"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#e2e8f0"/></g></svg>`),
+  bQ: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="#090d16" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 1 0 0 22 0M10.5 37.5a35 35 1 0 1 24 0" fill="none" stroke="#e2e8f0"/></g></svg>`),
+  bR: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="#090d16" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#e2e8f0" stroke-width="1.1" stroke-linejoin="miter"/></g></svg>`),
+  bB: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g fill="#090d16" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#e2e8f0" stroke-linejoin="miter"/></g></svg>`),
+  bN: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#090d16"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#090d16"/><circle cx="9.5" cy="25.5" r=".5" fill="#e2e8f0" stroke="#e2e8f0"/><path d="M14.933 15.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill="#e2e8f0" stroke="#e2e8f0"/><path d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z" fill="#e2e8f0" stroke="none"/></g></svg>`),
+  bP: svgToDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#090d16" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/></svg>`)
 };
 
 const BOT_LABELS = {
@@ -253,6 +253,97 @@ function applyThemeSettings() {
 }
 
 // ============================================================================
+// PREMOVE PSEUDO-LEGAL GENERATOR (Allows queuing moves on opponent's turn)
+// ============================================================================
+function getPseudoPremoveMoves(chess, sq) {
+  const piece = chess.get(sq);
+  if (!piece) return [];
+  const color = piece.color;
+  const type = piece.type;
+  const file = sq.charCodeAt(0) - 97;
+  const rank = parseInt(sq[1], 10) - 1;
+  const moves = [];
+
+  const add = (f, r, isPromo = false) => {
+    if (f < 0 || f > 7 || r < 0 || r > 7) return;
+    const to = String.fromCharCode(97 + f) + (r + 1);
+    const occ = chess.get(to);
+    if (occ && occ.color === color) return;
+    moves.push({ from: sq, to, captured: Boolean(occ), promotion: isPromo ? 'q' : undefined });
+  };
+
+  if (type === 'p') {
+    const dir = color === 'w' ? 1 : -1;
+    const startRank = color === 'w' ? 1 : 6;
+    const promoRank = color === 'w' ? 7 : 0;
+    const nextR = rank + dir;
+    if (nextR >= 0 && nextR <= 7) {
+      const isPromo = nextR === promoRank;
+      const fwd1 = String.fromCharCode(97 + file) + (nextR + 1);
+      if (!chess.get(fwd1)) {
+        moves.push({ from: sq, to: fwd1, captured: false, promotion: isPromo ? 'q' : undefined });
+        if (rank === startRank) {
+          const fwd2 = String.fromCharCode(97 + file) + (rank + dir * 2 + 1);
+          if (!chess.get(fwd2)) {
+            moves.push({ from: sq, to: fwd2, captured: false });
+          }
+        }
+      }
+      // Allow diagonal capture premoves even if target is currently empty (in case opponent moves there)
+      for (const df of [-1, 1]) {
+        const cf = file + df;
+        if (cf >= 0 && cf <= 7) {
+          const to = String.fromCharCode(97 + cf) + (nextR + 1);
+          const occ = chess.get(to);
+          if (!occ || occ.color !== color) {
+            moves.push({ from: sq, to, captured: Boolean(occ), promotion: isPromo ? 'q' : undefined });
+          }
+        }
+      }
+    }
+  } else if (type === 'n') {
+    for (const [df, dr] of [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]]) {
+      add(file + df, rank + dr);
+    }
+  } else if (type === 'k') {
+    for (let df = -1; df <= 1; df++) {
+      for (let dr = -1; dr <= 1; dr++) {
+        if (df !== 0 || dr !== 0) add(file + df, rank + dr);
+      }
+    }
+    // Castling premove squares
+    const homeRank = color === 'w' ? 0 : 7;
+    if (file === 4 && rank === homeRank) {
+      add(6, homeRank);
+      add(2, homeRank);
+    }
+  } else {
+    const dirs =
+      type === 'b'
+        ? [[-1, -1], [-1, 1], [1, -1], [1, 1]]
+        : type === 'r'
+        ? [[-1, 0], [1, 0], [0, -1], [0, 1]]
+        : [[-1, -1], [-1, 1], [1, -1], [1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (const [df, dr] of dirs) {
+      let f = file + df;
+      let r = rank + dr;
+      while (f >= 0 && f <= 7 && r >= 0 && r <= 7) {
+        const to = String.fromCharCode(97 + f) + (r + 1);
+        const occ = chess.get(to);
+        if (occ) {
+          if (occ.color !== color) moves.push({ from: sq, to, captured: true });
+          break;
+        }
+        moves.push({ from: sq, to, captured: false });
+        f += df;
+        r += dr;
+      }
+    }
+  }
+  return moves;
+}
+
+// ============================================================================
 // APPLICATION STATE
 // ============================================================================
 const state = {
@@ -264,7 +355,8 @@ const state = {
   selectedSq: null,
   legalTargets: [],
   lastMove: null,
-  pendingPromotion: null,
+  premove: null, // { from, to, promotion? }
+  pendingPromotion: null, // { from, to, color, isPremove }
   gameOver: false,
   resultText: '',
   onlineColor: 'random',
@@ -458,6 +550,7 @@ function handleWorkerMessage(e) {
 
     if (moveObj) {
       onMoveApplied(moveObj, false);
+      tryExecutePremove();
     } else {
       renderAll();
     }
@@ -604,6 +697,7 @@ function cleanupSession() {
   stopRoomPolling();
   state.selectedSq = null;
   state.legalTargets = [];
+  state.premove = null;
   state.pendingPromotion = null;
   els.promoModal.classList.add('hidden');
   state.drag = null;
@@ -626,6 +720,7 @@ function startBotGame() {
   state.chess = new Chess();
   state.historyFens = [state.chess.fen()];
   state.lastMove = null;
+  state.premove = null;
   state.gameOver = false;
   state.resultText = '';
 
@@ -651,6 +746,7 @@ function startLocalGame() {
   state.chess = new Chess();
   state.historyFens = [state.chess.fen()];
   state.lastMove = null;
+  state.premove = null;
   state.gameOver = false;
   state.resultText = '';
   state.orientation = 'w';
@@ -667,6 +763,7 @@ function startLocalGame() {
 
 function endOfflineGame(resultText) {
   state.gameOver = true;
+  state.premove = null;
   state.resultText = resultText;
   cancelAiSearch();
   stopClocks();
@@ -702,6 +799,7 @@ function onMoveApplied(moveObj, isLocalPlayerAction) {
   const endReason = evaluateGameEnd();
   if (endReason) {
     state.gameOver = true;
+    state.premove = null;
     state.resultText = endReason;
     if (state.mode !== 'online') {
       stopClocks();
@@ -719,6 +817,38 @@ function onMoveApplied(moveObj, isLocalPlayerAction) {
     pushOnlineMove(endReason);
   } else if (state.mode === 'bot' && !state.gameOver) {
     triggerAiMoveIfNeeded();
+  }
+}
+
+function tryExecutePremove() {
+  if (!state.premove || state.gameOver) return;
+  if (state.mode !== 'online' && state.mode !== 'bot') {
+    state.premove = null;
+    return;
+  }
+  if (state.mode === 'online' && state.roomStatus !== 'playing') return;
+  if (state.chess.turn() !== state.playerColor) return;
+
+  const pm = state.premove;
+  state.premove = null;
+  state.selectedSq = null;
+  state.legalTargets = [];
+
+  let moveObj = null;
+  try {
+    moveObj = state.chess.move({
+      from: pm.from,
+      to: pm.to,
+      promotion: pm.promotion || 'q'
+    });
+  } catch {
+    moveObj = null;
+  }
+
+  if (moveObj) {
+    onMoveApplied(moveObj, true);
+  } else {
+    renderAll();
   }
 }
 
@@ -827,6 +957,7 @@ function applyRoomState(room, isInitial) {
   state.playerColor = myColor;
   if (isInitial || colorChanged || (prevStatus === 'done' && room.status === 'playing')) {
     state.orientation = myColor;
+    state.premove = null;
   }
 
   const nextChess = new Chess();
@@ -856,6 +987,7 @@ function applyRoomState(room, isInitial) {
   if (state.gameOver) {
     state.selectedSq = null;
     state.legalTargets = [];
+    state.premove = null;
   }
 
   if (!isInitial && verboseHist.length > prevPly) {
@@ -866,6 +998,10 @@ function applyRoomState(room, isInitial) {
   }
 
   renderAll();
+
+  if (!state.gameOver && state.roomStatus === 'playing' && state.chess.turn() === state.playerColor) {
+    tryExecutePremove();
+  }
 }
 
 async function pushOnlineMove(endReason) {
@@ -936,40 +1072,58 @@ async function pollOnlineRoomOnce(forceFull) {
 }
 
 // ============================================================================
-// PLAYER INPUT (CLICK-TO-MOVE & POINTER DRAG-AND-DROP)
+// PLAYER INPUT (CLICK-TO-MOVE, DRAG-AND-DROP & PREMOVES)
 // ============================================================================
-function canPlayerInteract() {
-  if (state.gameOver || state.pendingPromotion) return false;
+function getInteractionMode() {
+  if (state.gameOver || state.pendingPromotion) return 'none';
   if (state.mode === 'bot') {
-    return !state.aiThinking && state.chess.turn() === state.playerColor;
+    if (!state.aiThinking && state.chess.turn() === state.playerColor) return 'move';
+    return 'premove';
   }
   if (state.mode === 'online') {
-    return state.roomStatus === 'playing' && state.chess.turn() === state.playerColor;
+    if (state.roomStatus !== 'playing') return 'none';
+    if (state.chess.turn() === state.playerColor) return 'move';
+    return 'premove';
   }
-  return state.mode === 'local';
+  return state.mode === 'local' ? 'move' : 'none';
 }
 
-function selectSquare(sq) {
+function selectSquare(sq, mode) {
+  const activeColor = mode === 'premove' ? state.playerColor : state.chess.turn();
   const piece = state.chess.get(sq);
-  if (!piece || piece.color !== state.chess.turn()) {
+  if (!piece || piece.color !== activeColor) {
     state.selectedSq = null;
     state.legalTargets = [];
     renderBoard();
     return false;
   }
   state.selectedSq = sq;
-  state.legalTargets = state.chess.moves({ square: sq, verbose: true });
+  state.legalTargets =
+    mode === 'premove'
+      ? getPseudoPremoveMoves(state.chess, sq)
+      : state.chess.moves({ square: sq, verbose: true });
   renderBoard();
   return true;
 }
 
-function attemptMove(from, to) {
+function attemptMove(from, to, mode) {
   const matching = state.legalTargets.filter((m) => m.from === from && m.to === to);
   if (matching.length === 0) return false;
 
   const isPromo = matching.some((m) => m.promotion);
+  const activeColor = mode === 'premove' ? state.playerColor : state.chess.turn();
+
   if (isPromo) {
-    openPromotionModal(from, to, state.chess.turn());
+    openPromotionModal(from, to, activeColor, mode === 'premove');
+    return true;
+  }
+
+  if (mode === 'premove') {
+    state.premove = { from, to };
+    state.selectedSq = null;
+    state.legalTargets = [];
+    renderBoard();
+    updateStatusUI();
     return true;
   }
 
@@ -979,8 +1133,8 @@ function attemptMove(from, to) {
   return true;
 }
 
-function openPromotionModal(from, to, color) {
-  state.pendingPromotion = { from, to, color };
+function openPromotionModal(from, to, color, isPremove) {
+  state.pendingPromotion = { from, to, color, isPremove };
   els.promoChoices.innerHTML = '';
   ['q', 'r', 'b', 'n'].forEach((pieceType) => {
     const btn = document.createElement('button');
@@ -996,6 +1150,16 @@ function openPromotionModal(from, to, color) {
       state.pendingPromotion = null;
       els.promoModal.classList.add('hidden');
       if (!pending) return;
+
+      if (pending.isPremove) {
+        state.premove = { from: pending.from, to: pending.to, promotion: pieceType };
+        state.selectedSq = null;
+        state.legalTargets = [];
+        renderBoard();
+        updateStatusUI();
+        return;
+      }
+
       const moveObj = state.chess.move({
         from: pending.from,
         to: pending.to,
@@ -1026,21 +1190,39 @@ function getSquareFromPoint(clientX, clientY) {
 }
 
 function onBoardPointerDown(e) {
+  // Right-click cancels any queued premove
+  if (e.button === 2) {
+    if (state.premove) {
+      state.premove = null;
+      state.selectedSq = null;
+      state.legalTargets = [];
+      renderBoard();
+      updateStatusUI();
+    }
+    return;
+  }
+
   if (e.button !== 0 && e.pointerType === 'mouse') return;
-  if (!canPlayerInteract()) return;
+  const mode = getInteractionMode();
+  if (mode === 'none') return;
 
   const sq = getSquareFromPoint(e.clientX, e.clientY);
   if (!sq) return;
 
   if (state.selectedSq && state.legalTargets.some((m) => m.to === sq)) {
-    attemptMove(state.selectedSq, sq);
+    attemptMove(state.selectedSq, sq, mode);
     return;
   }
 
+  const activeColor = mode === 'premove' ? state.playerColor : state.chess.turn();
   const piece = state.chess.get(sq);
-  if (piece && piece.color === state.chess.turn()) {
+  if (piece && piece.color === activeColor) {
+    if (mode === 'premove' && state.premove) {
+      state.premove = null;
+      updateStatusUI();
+    }
     const wasSelected = state.selectedSq === sq;
-    selectSquare(sq);
+    selectSquare(sq, mode);
     const pieceKey = piece.color + piece.type.toUpperCase();
     state.drag = {
       from: sq,
@@ -1048,12 +1230,17 @@ function onBoardPointerDown(e) {
       startX: e.clientX,
       startY: e.clientY,
       active: false,
-      wasSelected
+      wasSelected,
+      mode
     };
     els.board.setPointerCapture(e.pointerId);
   } else {
     state.selectedSq = null;
     state.legalTargets = [];
+    if (state.premove) {
+      state.premove = null;
+      updateStatusUI();
+    }
     renderBoard();
   }
 }
@@ -1089,7 +1276,7 @@ function onBoardPointerUp(e) {
   if (drag.active) {
     const targetSq = getSquareFromPoint(e.clientX, e.clientY);
     if (targetSq && targetSq !== drag.from && state.legalTargets.some((m) => m.to === targetSq)) {
-      attemptMove(drag.from, targetSq);
+      attemptMove(drag.from, targetSq, drag.mode);
     } else {
       renderBoard();
     }
@@ -1148,6 +1335,9 @@ function renderBoard() {
 
       if (state.lastMove && (state.lastMove.from === sq || state.lastMove.to === sq)) {
         sqEl.classList.add('last-move');
+      }
+      if (state.premove && (state.premove.from === sq || state.premove.to === sq)) {
+        sqEl.classList.add('premove');
       }
       if (state.selectedSq === sq) {
         sqEl.classList.add('selected');
@@ -1337,11 +1527,15 @@ function updateStatusUI() {
 
   let statusText = '';
   let isDanger = false;
+  let isPremove = false;
 
   if (state.mode === 'online' && state.roomStatus === 'waiting') {
     statusText = 'Waiting for opponent to join...';
   } else if (state.gameOver) {
     statusText = state.resultText || 'Game over';
+  } else if (state.premove) {
+    statusText = `Premove queued (${state.premove.from} → ${state.premove.to}) · Right-click to cancel`;
+    isPremove = true;
   } else if (state.aiThinking) {
     statusText = 'Computer is thinking...';
   } else {
@@ -1356,6 +1550,7 @@ function updateStatusUI() {
 
   els.gameStatusText.textContent = statusText;
   els.gameStatusText.classList.toggle('danger', isDanger);
+  els.gameStatusText.classList.toggle('premove-note', isPremove);
 
   if (state.mode === 'online' && state.roomStatus === 'playing' && state.drawOfferBy) {
     els.drawOfferBanner.classList.remove('hidden');
@@ -1406,6 +1601,8 @@ function handleTakeback() {
   const histLen = state.chess.history().length;
   if (histLen === 0) return;
 
+  state.premove = null;
+
   if (state.mode === 'bot') {
     cancelAiSearch();
     state.chess.undo();
@@ -1441,6 +1638,7 @@ function handleTakeback() {
 
 function handleResign() {
   if (state.gameOver) return;
+  state.premove = null;
   if (state.mode === 'online') {
     sendOnlineAction('resign');
     return;
@@ -1642,7 +1840,8 @@ function init() {
   els.startBotBtn?.addEventListener('click', startBotGame);
   els.startLocalBtn?.addEventListener('click', startLocalGame);
 
-  // Board pointer events (click & drag-and-drop)
+  // Board pointer events (click, drag-and-drop & premoves)
+  els.board?.addEventListener('contextmenu', (e) => e.preventDefault());
   els.board?.addEventListener('pointerdown', onBoardPointerDown);
   els.board?.addEventListener('pointermove', onBoardPointerMove);
   els.board?.addEventListener('pointerup', onBoardPointerUp);
