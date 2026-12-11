@@ -5,8 +5,8 @@ import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0-beta.8/+esm';
 // Paste your Supabase project URL and anon key below to enable Online mode.
 // Leave empty to run offline (vs. Computer and Pass & Play work out of the box).
 // ============================================================================
-const SUPABASE_URL = '';
-const SUPABASE_ANON_KEY = '';
+const SUPABASE_URL = 'https://xjdjbdgqjmfgjquzuefy.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_5c1Fo6fP7U1CHrba10aExQ_KuEV9IkR';
 
 const ONLINE_ENABLED = Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
 
