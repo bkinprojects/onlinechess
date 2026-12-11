@@ -5,8 +5,8 @@ import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0-beta.8/+esm';
 // Paste your Supabase project URL and anon key below to enable Online mode.
 // Leave empty to run offline (vs. Computer and Pass & Play work out of the box).
 // ============================================================================
-const SUPABASE_URL = 'https://xjdjbdgqjmfgjquzuefy.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_5c1Fo6fP7U1CHrba10aExQ_KuEV9IkR';
+const SUPABASE_URL = '';
+const SUPABASE_ANON_KEY = '';
 
 const ONLINE_ENABLED = Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
 
@@ -61,7 +61,7 @@ const AudioFX = (() => {
       ctx = new AC();
     }
     if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => { });
+      ctx.resume().catch(() => {});
     }
     return ctx;
   }
@@ -88,7 +88,6 @@ const AudioFX = (() => {
     const c = ensureCtx();
     if (!c) return;
     const t = c.currentTime;
-    // Short filtered noise burst + low wood thump
     const bufferSize = Math.floor(c.sampleRate * 0.05);
     const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
     const data = buffer.getChannelData(0);
@@ -214,21 +213,60 @@ async function supabaseRpc(fnName, params) {
 }
 
 // ============================================================================
+// CUSTOM THEMES (Discord/Nitro-inspired presets + custom primary/accent)
+// ============================================================================
+function shiftHex(hex, amount) {
+  const num = parseInt(hex.replace('#', ''), 16);
+  const r = Math.min(255, Math.max(0, ((num >> 16) & 255) + amount));
+  const g = Math.min(255, Math.max(0, ((num >> 8) & 255) + amount));
+  const b = Math.min(255, Math.max(0, (num & 255) + amount));
+  return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+
+function applyThemeSettings() {
+  const savedTheme = localStorage.getItem('chess_theme') || 'cobalt';
+  const customBg = localStorage.getItem('chess_custom_bg');
+  const customAccent = localStorage.getItem('chess_custom_accent');
+  const root = document.documentElement;
+
+  if (savedTheme === 'cobalt') root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme', savedTheme);
+
+  ['--bg', '--panel', '--elevated', '--elevated-hover', '--border', '--accent', '--accent-hover', '--sq-selected-dark'].forEach(
+    (v) => root.style.removeProperty(v)
+  );
+
+  if (customBg && customAccent) {
+    root.style.setProperty('--bg', customBg);
+    root.style.setProperty('--panel', shiftHex(customBg, 10));
+    root.style.setProperty('--elevated', shiftHex(customBg, 20));
+    root.style.setProperty('--elevated-hover', shiftHex(customBg, 30));
+    root.style.setProperty('--border', shiftHex(customBg, 42));
+    root.style.setProperty('--accent', customAccent);
+    root.style.setProperty('--accent-hover', shiftHex(customAccent, -18));
+    root.style.setProperty('--sq-selected-dark', customAccent);
+  }
+
+  document.querySelectorAll('#theme-preset-grid .theme-option').forEach((btn) => {
+    btn.classList.toggle('active', !customBg && btn.dataset.themeId === savedTheme);
+  });
+}
+
+// ============================================================================
 // APPLICATION STATE
 // ============================================================================
 const state = {
-  view: 'home', // 'home' | 'game'
-  mode: null,   // 'online' | 'bot' | 'local'
+  view: 'home',
+  mode: null,
   chess: new Chess(),
   historyFens: [],
-  orientation: 'w', // 'w' or 'b' at bottom
+  orientation: 'w',
   selectedSq: null,
   legalTargets: [],
-  lastMove: null, // { from, to }
-  pendingPromotion: null, // { from, to, color }
+  lastMove: null,
+  pendingPromotion: null,
   gameOver: false,
   resultText: '',
-  // Config selections
   onlineColor: 'random',
   onlineTimeMs: 300000,
   onlineIncMs: 0,
@@ -239,32 +277,28 @@ const state = {
   localTimeMs: 0,
   localIncMs: 0,
   autoFlip: false,
-  // Active game settings
-  playerColor: 'w', // used in 'bot' and 'online'
+  playerColor: 'w',
   timeMs: 0,
   incMs: 0,
   whiteMs: 0,
   blackMs: 0,
   lastTickAt: null,
   clockInterval: null,
-  // AI state
   worker: null,
   aiThinking: false,
   searchId: 0,
   aiDelayTimer: null,
-  // Online state
   roomCode: null,
   roomVer: 0,
-  roomStatus: null, // 'waiting' | 'playing' | 'done'
+  roomStatus: null,
   drawOfferBy: null,
   rematchBy: null,
-  serverClockOffset: 0, // serverNow - Date.now()
-  roomLastMoveAt: null, // ms epoch on server
+  serverClockOffset: 0,
+  roomLastMoveAt: null,
   pollTimer: null,
   pollInFlight: false,
   timeoutClaimed: false,
-  // Dragging state
-  drag: null // { from, pieceKey, startX, startY, active }
+  drag: null
 };
 
 // ============================================================================
@@ -273,12 +307,26 @@ const state = {
 const els = {
   brandBtn: document.getElementById('brand-btn'),
   homeBtn: document.getElementById('home-btn'),
+  themeBtn: document.getElementById('theme-btn'),
+  suggestBtn: document.getElementById('suggest-btn'),
   muteBtn: document.getElementById('mute-btn'),
   iconSoundOn: document.getElementById('icon-sound-on'),
   iconSoundOff: document.getElementById('icon-sound-off'),
   homeView: document.getElementById('home-view'),
   gameView: document.getElementById('game-view'),
-  // Online home
+  themeModal: document.getElementById('theme-modal'),
+  closeThemeBtn: document.getElementById('close-theme-btn'),
+  themePresetGrid: document.getElementById('theme-preset-grid'),
+  customBgPicker: document.getElementById('custom-bg-picker'),
+  customAccentPicker: document.getElementById('custom-accent-picker'),
+  resetCustomThemeBtn: document.getElementById('reset-custom-theme-btn'),
+  suggestModal: document.getElementById('suggest-modal'),
+  closeSuggestBtn: document.getElementById('close-suggest-btn'),
+  suggestForm: document.getElementById('suggest-form'),
+  suggestInput: document.getElementById('suggest-input'),
+  suggestCount: document.getElementById('suggest-count'),
+  suggestFeedback: document.getElementById('suggest-feedback'),
+  suggestSubmitBtn: document.getElementById('suggest-submit-btn'),
   onlineDisabledNote: document.getElementById('online-disabled-note'),
   onlineControls: document.getElementById('online-controls'),
   createRoomBtn: document.getElementById('create-room-btn'),
@@ -286,13 +334,10 @@ const els = {
   joinCodeInput: document.getElementById('join-code-input'),
   joinRoomBtn: document.getElementById('join-room-btn'),
   onlineError: document.getElementById('online-error'),
-  // Bot home
   botSelector: document.getElementById('bot-selector'),
   startBotBtn: document.getElementById('start-bot-btn'),
-  // Local home
   autoFlipToggle: document.getElementById('auto-flip-toggle'),
   startLocalBtn: document.getElementById('start-local-btn'),
-  // Game view
   board: document.getElementById('board'),
   promoModal: document.getElementById('promo-modal'),
   promoChoices: document.getElementById('promo-choices'),
@@ -307,7 +352,6 @@ const els = {
   bottomCaptured: document.getElementById('bottom-captured'),
   topClock: document.getElementById('top-clock'),
   bottomClock: document.getElementById('bottom-clock'),
-  // Sidebar
   roomPanel: document.getElementById('room-panel'),
   roomCodeDisplay: document.getElementById('room-code-display'),
   copyCodeBtn: document.getElementById('copy-code-btn'),
@@ -364,7 +408,7 @@ function triggerAiMoveIfNeeded() {
 
   const worker = ensureWorker();
   const requestTime = performance.now();
-  const minDelay = 350 + Math.floor(Math.random() * 350); // 350ms - 700ms
+  const minDelay = 350 + Math.floor(Math.random() * 350);
 
   state._pendingAiMeta = { searchId: currentSearchId, requestTime, minDelay };
 
@@ -405,7 +449,6 @@ function handleWorkerMessage(e) {
       }
     }
 
-    // Safety fallback to first legal move if ever needed
     if (!moveObj) {
       const legal = state.chess.moves({ verbose: true });
       if (legal.length > 0) {
@@ -482,7 +525,6 @@ function tickClocks() {
     return;
   }
 
-  // Offline modes (bot / local): start ticking once first move is made
   const now = performance.now();
   const dt = state.lastTickAt ? now - state.lastTickAt : 0;
   state.lastTickAt = now;
@@ -572,7 +614,6 @@ function cleanupSession() {
   state.drawOfferBy = null;
   state.rematchBy = null;
   state.timeoutClaimed = false;
-  // Clear ?room param when returning home
   if (window.location.search.includes('room=')) {
     const cleanUrl = window.location.pathname;
     window.history.replaceState({}, '', cleanUrl);
@@ -651,7 +692,6 @@ function onMoveApplied(moveObj, isLocalPlayerAction) {
   state.legalTargets = [];
   state.historyFens.push(state.chess.fen());
 
-  // Add increment for offline modes
   if (state.mode !== 'online' && state.timeMs > 0 && state.incMs > 0) {
     if (moveObj.color === 'w') state.whiteMs += state.incMs;
     else state.blackMs += state.incMs;
@@ -747,7 +787,6 @@ function enterOnlineRoom(room) {
   state.mode = 'online';
   state.roomCode = room.code;
 
-  // Update URL with ?room=CODE for easy sharing
   const newUrl = `${window.location.pathname}?room=${encodeURIComponent(room.code)}`;
   window.history.replaceState({}, '', newUrl);
 
@@ -781,8 +820,8 @@ function applyRoomState(room, isInitial) {
     room.host_id === PLAYER_ID
       ? room.host_color
       : room.host_color === 'w'
-        ? 'b'
-        : 'w';
+      ? 'b'
+      : 'w';
 
   const colorChanged = state.playerColor !== myColor;
   state.playerColor = myColor;
@@ -790,7 +829,6 @@ function applyRoomState(room, isInitial) {
     state.orientation = myColor;
   }
 
-  // Reconstruct chess instance from PGN (or FEN fallback)
   const nextChess = new Chess();
   if (room.pgn && room.pgn.trim()) {
     try {
@@ -807,9 +845,9 @@ function applyRoomState(room, isInitial) {
   state.lastMove =
     verboseHist.length > 0
       ? {
-        from: verboseHist[verboseHist.length - 1].from,
-        to: verboseHist[verboseHist.length - 1].to
-      }
+          from: verboseHist[verboseHist.length - 1].from,
+          to: verboseHist[verboseHist.length - 1].to
+        }
       : null;
 
   state.gameOver = room.status === 'done';
@@ -820,7 +858,6 @@ function applyRoomState(room, isInitial) {
     state.legalTargets = [];
   }
 
-  // Play sound if opponent made a new move
   if (!isInitial && verboseHist.length > prevPly) {
     const latest = verboseHist[verboseHist.length - 1];
     if (latest.color !== state.playerColor) {
@@ -845,7 +882,6 @@ async function pushOnlineMove(endReason) {
     applyRoomState(room, false);
   } catch (err) {
     console.error('make_move failed:', err);
-    // Resync from server
     pollOnlineRoomOnce(true);
   }
 }
@@ -996,7 +1032,6 @@ function onBoardPointerDown(e) {
   const sq = getSquareFromPoint(e.clientX, e.clientY);
   if (!sq) return;
 
-  // If clicking a legal target of currently selected square, move immediately
   if (state.selectedSq && state.legalTargets.some((m) => m.to === sq)) {
     attemptMove(state.selectedSq, sq);
     return;
@@ -1178,7 +1213,6 @@ function computeCapturedAndMaterial() {
   }
 
   const order = ['q', 'r', 'b', 'n', 'p'];
-  // Pieces captured BY White (missing Black pieces)
   const capturedByWhite = [];
   const capturedByBlack = [];
   for (const t of order) {
@@ -1283,7 +1317,6 @@ function renderMoveHistory() {
 }
 
 function updateStatusUI() {
-  // Mode label & room panel
   if (state.mode === 'online') {
     els.roomPanel.classList.remove('hidden');
     els.roomCodeDisplay.textContent = state.roomCode || '----';
@@ -1302,7 +1335,6 @@ function updateStatusUI() {
     els.offerDrawBtn.classList.add('hidden');
   }
 
-  // Status text
   let statusText = '';
   let isDanger = false;
 
@@ -1325,7 +1357,6 @@ function updateStatusUI() {
   els.gameStatusText.textContent = statusText;
   els.gameStatusText.classList.toggle('danger', isDanger);
 
-  // Draw offer banner (online only)
   if (state.mode === 'online' && state.roomStatus === 'playing' && state.drawOfferBy) {
     els.drawOfferBanner.classList.remove('hidden');
     if (state.drawOfferBy === PLAYER_ID) {
@@ -1339,14 +1370,12 @@ function updateStatusUI() {
     els.drawOfferBanner.classList.add('hidden');
   }
 
-  // Action button states
   const playing = !state.gameOver && (state.mode !== 'online' || state.roomStatus === 'playing');
   els.resignBtn.disabled = !playing;
   els.offerDrawBtn.disabled = !playing || Boolean(state.drawOfferBy);
   els.takebackBtn.disabled =
     state.mode === 'online' || state.chess.history().length === 0 || state.gameOver;
 
-  // Rematch / New Game button
   if (state.gameOver) {
     els.rematchBtn.classList.remove('hidden');
     if (state.mode === 'online') {
@@ -1379,7 +1408,6 @@ function handleTakeback() {
 
   if (state.mode === 'bot') {
     cancelAiSearch();
-    // Undo back to player's turn (usually 2 plies, or 1 if bot was thinking)
     state.chess.undo();
     state.historyFens.pop();
     if (state.chess.turn() !== state.playerColor && state.chess.history().length > 0) {
@@ -1398,9 +1426,9 @@ function handleTakeback() {
   state.lastMove =
     verboseHist.length > 0
       ? {
-        from: verboseHist[verboseHist.length - 1].from,
-        to: verboseHist[verboseHist.length - 1].to
-      }
+          from: verboseHist[verboseHist.length - 1].from,
+          to: verboseHist[verboseHist.length - 1].to
+        }
       : null;
   state.selectedSq = null;
   state.legalTargets = [];
@@ -1469,18 +1497,26 @@ function setupSelectorGroup(selector, callback) {
 }
 
 function init() {
+  applyThemeSettings();
   updateMuteIcon();
+
+  if (els.customBgPicker && localStorage.getItem('chess_custom_bg')) {
+    els.customBgPicker.value = localStorage.getItem('chess_custom_bg');
+  }
+  if (els.customAccentPicker && localStorage.getItem('chess_custom_accent')) {
+    els.customAccentPicker.value = localStorage.getItem('chess_custom_accent');
+  }
 
   // Online availability check
   if (!ONLINE_ENABLED) {
-    els.onlineDisabledNote.classList.remove('hidden');
-    els.createRoomBtn.disabled = true;
-    els.joinRoomBtn.disabled = true;
-    els.joinCodeInput.disabled = true;
+    els.onlineDisabledNote?.classList.remove('hidden');
+    if (els.createRoomBtn) els.createRoomBtn.disabled = true;
+    if (els.joinRoomBtn) els.joinRoomBtn.disabled = true;
+    if (els.joinCodeInput) els.joinCodeInput.disabled = true;
   }
 
   // Topbar controls
-  els.muteBtn.addEventListener('click', () => {
+  els.muteBtn?.addEventListener('click', () => {
     AudioFX.toggleMute();
     updateMuteIcon();
   });
@@ -1489,8 +1525,81 @@ function init() {
     cleanupSession();
     showView('home');
   };
-  els.brandBtn.addEventListener('click', goHome);
-  els.homeBtn.addEventListener('click', goHome);
+  els.brandBtn?.addEventListener('click', goHome);
+  els.homeBtn?.addEventListener('click', goHome);
+
+  // Theme & Suggestions modals (delegated so clicks always register)
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#theme-btn')) {
+      els.themeModal?.classList.remove('hidden');
+    } else if (e.target.closest('#close-theme-btn') || e.target === els.themeModal) {
+      els.themeModal?.classList.add('hidden');
+    } else if (e.target.closest('#suggest-btn')) {
+      els.suggestFeedback?.classList.add('hidden');
+      els.suggestModal?.classList.remove('hidden');
+    } else if (e.target.closest('#close-suggest-btn') || e.target === els.suggestModal) {
+      els.suggestModal?.classList.add('hidden');
+    }
+  });
+
+  els.themePresetGrid?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.theme-option');
+    if (!btn) return;
+    localStorage.setItem('chess_theme', btn.dataset.themeId);
+    localStorage.removeItem('chess_custom_bg');
+    localStorage.removeItem('chess_custom_accent');
+    applyThemeSettings();
+  });
+
+  const handleCustomColor = () => {
+    if (!els.customBgPicker || !els.customAccentPicker) return;
+    localStorage.setItem('chess_custom_bg', els.customBgPicker.value);
+    localStorage.setItem('chess_custom_accent', els.customAccentPicker.value);
+    applyThemeSettings();
+  };
+  els.customBgPicker?.addEventListener('input', handleCustomColor);
+  els.customAccentPicker?.addEventListener('input', handleCustomColor);
+
+  els.resetCustomThemeBtn?.addEventListener('click', () => {
+    localStorage.removeItem('chess_custom_bg');
+    localStorage.removeItem('chess_custom_accent');
+    localStorage.setItem('chess_theme', 'cobalt');
+    if (els.customBgPicker) els.customBgPicker.value = '#06080d';
+    if (els.customAccentPicker) els.customAccentPicker.value = '#2563eb';
+    applyThemeSettings();
+  });
+
+  els.suggestInput?.addEventListener('input', () => {
+    if (els.suggestCount) els.suggestCount.textContent = String(els.suggestInput.value.length);
+  });
+
+  els.suggestForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = els.suggestInput.value.trim();
+    if (body.length < 4) {
+      els.suggestFeedback.className = 'error-text';
+      els.suggestFeedback.textContent = 'Please write at least 4 characters.';
+      els.suggestFeedback.classList.remove('hidden');
+      return;
+    }
+    els.suggestSubmitBtn.disabled = true;
+    els.suggestSubmitBtn.textContent = 'Sending...';
+    try {
+      await supabaseRpc('submit_suggestion', { p_player_id: PLAYER_ID, p_body: body });
+      els.suggestInput.value = '';
+      els.suggestCount.textContent = '0';
+      els.suggestFeedback.className = 'success-text';
+      els.suggestFeedback.textContent = 'Suggestion sent! Thanks for the feedback.';
+      els.suggestFeedback.classList.remove('hidden');
+    } catch (err) {
+      els.suggestFeedback.className = 'error-text';
+      els.suggestFeedback.textContent = err.message || 'Could not send suggestion right now.';
+      els.suggestFeedback.classList.remove('hidden');
+    } finally {
+      els.suggestSubmitBtn.disabled = false;
+      els.suggestSubmitBtn.textContent = 'Send Suggestion';
+    }
+  });
 
   // Home selectors
   setupSelectorGroup('[data-group="online-color"]', (btn) => {
@@ -1516,31 +1625,31 @@ function init() {
     state.localTimeMs = parseInt(btn.dataset.time, 10) || 0;
     state.localIncMs = parseInt(btn.dataset.inc, 10) || 0;
   });
-  els.autoFlipToggle.addEventListener('change', () => {
+  els.autoFlipToggle?.addEventListener('change', () => {
     state.autoFlip = els.autoFlipToggle.checked;
   });
 
   // Start buttons
-  els.createRoomBtn.addEventListener('click', createOnlineRoom);
-  els.joinRoomForm.addEventListener('submit', (e) => {
+  els.createRoomBtn?.addEventListener('click', createOnlineRoom);
+  els.joinRoomForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     joinOnlineRoom(els.joinCodeInput.value);
   });
-  els.joinCodeInput.addEventListener('input', () => {
+  els.joinCodeInput?.addEventListener('input', () => {
     els.joinCodeInput.value = els.joinCodeInput.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
   });
 
-  els.startBotBtn.addEventListener('click', startBotGame);
-  els.startLocalBtn.addEventListener('click', startLocalGame);
+  els.startBotBtn?.addEventListener('click', startBotGame);
+  els.startLocalBtn?.addEventListener('click', startLocalGame);
 
   // Board pointer events (click & drag-and-drop)
-  els.board.addEventListener('pointerdown', onBoardPointerDown);
-  els.board.addEventListener('pointermove', onBoardPointerMove);
-  els.board.addEventListener('pointerup', onBoardPointerUp);
-  els.board.addEventListener('pointercancel', onBoardPointerUp);
+  els.board?.addEventListener('pointerdown', onBoardPointerDown);
+  els.board?.addEventListener('pointermove', onBoardPointerMove);
+  els.board?.addEventListener('pointerup', onBoardPointerUp);
+  els.board?.addEventListener('pointercancel', onBoardPointerUp);
 
   // Dismiss promotion modal if clicking backdrop
-  els.promoModal.addEventListener('click', (e) => {
+  els.promoModal?.addEventListener('click', (e) => {
     if (e.target === els.promoModal) {
       state.pendingPromotion = null;
       els.promoModal.classList.add('hidden');
@@ -1548,33 +1657,33 @@ function init() {
   });
 
   // Sidebar controls
-  els.copyCodeBtn.addEventListener('click', () => {
+  els.copyCodeBtn?.addEventListener('click', () => {
     if (state.roomCode) copyText(state.roomCode, els.copyCodeBtn, 'Copy Code');
   });
-  els.copyLinkBtn.addEventListener('click', () => {
+  els.copyLinkBtn?.addEventListener('click', () => {
     if (state.roomCode) {
       const link = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(state.roomCode)}`;
       copyText(link, els.copyLinkBtn, 'Copy Link');
     }
   });
 
-  els.flipBtn.addEventListener('click', () => {
+  els.flipBtn?.addEventListener('click', () => {
     state.orientation = state.orientation === 'w' ? 'b' : 'w';
     renderAll();
   });
-  els.takebackBtn.addEventListener('click', handleTakeback);
-  els.offerDrawBtn.addEventListener('click', () => sendOnlineAction('offer_draw'));
-  els.acceptDrawBtn.addEventListener('click', () => sendOnlineAction('accept_draw'));
-  els.declineDrawBtn.addEventListener('click', () => sendOnlineAction('decline_draw'));
-  els.resignBtn.addEventListener('click', handleResign);
-  els.rematchBtn.addEventListener('click', handleRematchOrNew);
+  els.takebackBtn?.addEventListener('click', handleTakeback);
+  els.offerDrawBtn?.addEventListener('click', () => sendOnlineAction('offer_draw'));
+  els.acceptDrawBtn?.addEventListener('click', () => sendOnlineAction('accept_draw'));
+  els.declineDrawBtn?.addEventListener('click', () => sendOnlineAction('decline_draw'));
+  els.resignBtn?.addEventListener('click', handleResign);
+  els.rematchBtn?.addEventListener('click', handleRematchOrNew);
 
   // Auto-join room from ?room=XXXX invite link
   const params = new URLSearchParams(window.location.search);
   const roomParam = params.get('room');
   if (roomParam && roomParam.trim().length === 4) {
     const code = roomParam.trim().toUpperCase();
-    els.joinCodeInput.value = code;
+    if (els.joinCodeInput) els.joinCodeInput.value = code;
     if (ONLINE_ENABLED) {
       joinOnlineRoom(code);
     }
